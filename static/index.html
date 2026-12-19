@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GGUF Chat</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="page">
+    <!-- Minimal Top Bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button id="btn-new-chat" class="icon-btn-primary" title="New chat">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+            <line x1="12" y1="8" x2="12" y2="14"/>
+            <line x1="9" y1="11" x2="15" y2="11"/>
+          </svg>
+        </button>
+        <span id="top-status-pill" class="status-pill status-idle">No model loaded</span>
+      </div>
+
+      <div class="topbar-right">
+        <button id="btn-open-info" class="pill-btn" title="Model Metadata">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>
+          </svg>
+          <span>Model Info</span>
+        </button>
+        <button id="btn-open-settings" class="pill-btn" title="Quick Settings">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/>
+            <line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/>
+            <line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/>
+            <line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>
+          </svg>
+          <span>Quick Settings</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Chat Container -->
+    <main id="chat-area" class="chat-area">
+      <div id="welcome-screen" class="welcome-screen">
+        <div class="logo-mark" aria-hidden="true">
+          <svg width="46" height="46" viewBox="0 0 48 48" fill="none">
+            <path d="M24 4L40 32L24 44L8 32L24 4Z" fill="#111827"/>
+            <path d="M24 12L33 29L24 36L15 29L24 12Z" fill="#ffffff"/>
+            <path d="M24 19L29 28L24 32L19 28L24 19Z" fill="#111827"/>
+          </svg>
+        </div>
+
+        <div class="starter-grid">
+          <button type="button" class="starter-card" data-prompt="What are some common pitfalls to avoid when starting a new business?">
+            <span class="starter-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg>
+            </span>
+            <span>What are some common pitfalls to avoid when starting a new business?</span>
+          </button>
+          <button type="button" class="starter-card" data-prompt="Generate a job description for a senior full-stack software engineer.">
+            <span class="starter-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            </span>
+            <span>Generate a job description for a senior full-stack software engineer.</span>
+          </button>
+          <button type="button" class="starter-card" data-prompt="Create a roadmap for the first 6 months of a software startup.">
+            <span class="starter-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            </span>
+            <span>Create a roadmap for the first 6 months of a software startup.</span>
+          </button>
+          <button type="button" class="starter-card" data-prompt="Explain the difference between synchronous and asynchronous programming.">
+            <span class="starter-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+            </span>
+            <span>Explain the difference between synchronous and asynchronous programming.</span>
+          </button>
+        </div>
+
+        <p class="welcome-hint">
+          Local GGUF Runner &middot; Select a <code>.gguf</code> model below to start chatting.
+        </p>
+      </div>
+
+      <div id="chat-messages" class="chat-messages hidden"></div>
+      <div id="drop-overlay" class="drop-overlay hidden">Drop images, audio, or files to attach</div>
+    </main>
+
+    <!-- Bottom Centered Pill Composer -->
+    <footer class="composer-dock">
+      <div class="composer-inner">
+        <div id="attachment-strip" class="attachment-strip hidden"></div>
+
+        <form id="chat-form" class="pill-composer">
+          <textarea
+            id="chat-input"
+            rows="1"
+            placeholder="Type your message here..."
+          ></textarea>
+          <button id="btn-stop" type="button" class="send-circle stop-circle hidden" title="Stop">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+          </button>
+          <button id="btn-send" type="submit" class="send-circle" title="Send">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 10 4 15 9 20"/><path d="M20 4v7a4 4 0 0 1-4 4H4"/>
+            </svg>
+          </button>
+        </form>
+
+        <!-- Minimal Bottom Control Bar (like screenshot) -->
+        <div class="bottom-controls">
+          <button id="btn-open-model" type="button" class="control-item control-model">
+            <span id="model-btn-label">Select .gguf model</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+
+          <input
+            id="file-input"
+            type="file"
+            multiple
+            accept="image/*,audio/*,.pdf,.txt,.md,.py,.js,.ts,.json,.csv,.log"
+            class="hidden"
+          />
+          <button id="btn-attach" type="button" class="control-item" title="Attach image, audio, or file">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>
+            </svg>
+            <span>Files / Audio / Image</span>
+          </button>
+
+          <button id="btn-thinking" type="button" class="control-item thinking-on" title="Toggle model thinking">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 1.98-3A2.5 2.5 0 0 1 9.5 2Z"/>
+              <path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-1.98-3A2.5 2.5 0 0 0 14.5 2Z"/>
+            </svg>
+            <span id="thinking-label">Thinking: On</span>
+          </button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Modal: Select & Load .gguf Model -->
+  <div id="modal-model" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Load .gguf Model</h2>
+        <button class="modal-close" data-close="modal-model">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label for="model-path">Model File (.gguf)</label>
+          <div class="input-row">
+            <input id="model-path" type="text" placeholder="C:\path\to\model.gguf" spellcheck="false" />
+            <button id="btn-browse" type="button" class="btn btn-secondary">Browse</button>
+          </div>
+        </div>
+
+        <div id="recent-container" class="recent-list hidden"></div>
+
+        <div class="field">
+          <label for="backend-select">Runtime Engine</label>
+          <select id="backend-select">
+            <option value="ollama">Ollama (auto-import .gguf)</option>
+            <option value="llama_server">llama-server (llama.cpp)</option>
+            <option value="llama_cpp">llama-cpp-python</option>
+          </select>
+          <div id="backend-hint" class="hint"></div>
+        </div>
+
+        <div id="mmproj-row" class="field hidden">
+          <label for="mmproj-path">Multimodal Projector (mmproj.gguf, optional)</label>
+          <div class="input-row">
+            <input id="mmproj-path" type="text" placeholder="Optional for vision / audio" />
+            <button id="btn-browse-mmproj" type="button" class="btn btn-secondary">...</button>
+          </div>
+        </div>
+
+        <div id="llama-server-exe-row" class="field hidden">
+          <label for="llama-server-exe">llama-server.exe Path</label>
+          <div class="input-row">
+            <input id="llama-server-exe" type="text" placeholder="Auto-detect from PATH" />
+            <button id="btn-browse-exe" type="button" class="btn btn-secondary">...</button>
+          </div>
+        </div>
+
+        <div id="load-status-msg" class="status-msg"></div>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-unload" type="button" class="btn btn-danger hidden">Unload</button>
+        <button id="btn-load" type="button" class="btn btn-primary">Load Model</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Quick Settings -->
+  <div id="modal-settings" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Quick Settings</h2>
+        <button class="modal-close" data-close="modal-settings">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <div class="label-row">
+            <label for="param-temp">Temperature</label>
+            <span id="val-temp" class="mono">0.70</span>
+          </div>
+          <input id="param-temp" type="range" min="0" max="2" step="0.05" value="0.7" />
+        </div>
+
+        <div class="field">
+          <label for="param-max-tokens">Max Tokens</label>
+          <input id="param-max-tokens" type="number" value="1024" min="16" max="32768" />
+        </div>
+
+        <div class="field">
+          <label for="system-prompt">System Prompt</label>
+          <textarea id="system-prompt" rows="3">You are a helpful, concise AI assistant.</textarea>
+        </div>
+
+        <details class="advanced-box">
+          <summary>Advanced Parameters</summary>
+          <div class="advanced-body">
+            <div class="grid-2">
+              <div class="field">
+                <label for="param-ctx">Context Size</label>
+                <input id="param-ctx" type="number" value="4096" min="256" step="256" />
+              </div>
+              <div class="field">
+                <label for="param-ngl">GPU Layers (-1=All)</label>
+                <input id="param-ngl" type="number" value="-1" min="-1" max="200" />
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="label-row">
+                <label for="param-top-p">Top-P</label>
+                <span id="val-top-p" class="mono">0.90</span>
+              </div>
+              <input id="param-top-p" type="range" min="0" max="1" step="0.05" value="0.9" />
+            </div>
+
+            <div class="field">
+              <div class="label-row">
+                <label for="param-repeat">Repeat Penalty</label>
+                <span id="val-repeat" class="mono">1.10</span>
+              </div>
+              <input id="param-repeat" type="range" min="1" max="1.5" step="0.02" value="1.1" />
+            </div>
+
+            <div class="grid-2">
+              <div class="field">
+                <label for="param-top-k">Top-K</label>
+                <input id="param-top-k" type="number" value="40" min="0" max="500" />
+              </div>
+              <div class="field">
+                <label for="param-threads">CPU Threads</label>
+                <input id="param-threads" type="number" value="0" min="0" max="256" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="param-seed">Seed (-1 = Random)</label>
+              <input id="param-seed" type="number" value="-1" min="-1" />
+            </div>
+          </div>
+        </details>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-reset-params" type="button" class="btn btn-secondary">Reset Defaults</button>
+        <button type="button" class="btn btn-primary" data-close="modal-settings">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Model Info -->
+  <div id="modal-info" class="modal-backdrop hidden">
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <h2>GGUF Model Info</h2>
+        <button class="modal-close" data-close="modal-info">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="inspector-empty" class="muted">Select a <code>.gguf</code> model first to inspect its metadata.</div>
+        <div id="inspector-body" class="hidden">
+          <div id="inspector-cards" class="summary-grid"></div>
+          <div id="chat-template-box" class="template-box hidden">
+            <h3>Chat Template</h3>
+            <pre id="chat-template-pre"></pre>
+          </div>
+          <div class="kv-table-wrap">
+            <table class="kv-table">
+              <thead><tr><th>Key</th><th>Value</th></tr></thead>
+              <tbody id="kv-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
